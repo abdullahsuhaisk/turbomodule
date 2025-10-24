@@ -16,36 +16,33 @@ import {
 } from 'turbomodule';
 
 export default function App() {
-  const [deviceInfo, setDeviceInfo] = useState({
-    deviceName: '',
-    systemVersion: '',
-    batteryLevel: 0,
-    deviceId: '',
-    model: '',
-  });
+  const [result, setResult] = useState<number | undefined>();
+  const [deviceName, setDeviceName] = useState<string>('');
+  const [systemVersion, setSystemVersion] = useState<string>('');
+  const [batteryLevel, setBatteryLevel] = useState<number>(0);
+  const [deviceId, setDeviceId] = useState<string>('');
+  const [model, setModel] = useState<string>('');
 
-  console.log('deviceInfo', deviceInfo);
+  console.log('deviceName', deviceName, 'systemVersion', systemVersion, 'batteryLevel', batteryLevel, 'deviceId', deviceId, 'model', model);
 
   const multiplyResult = multiply(3, 7);
 
   const loadDeviceInfo = async () => {
     try {
-      const [deviceName, systemVersion, batteryLevel, deviceId, model] =
-        await Promise.all([
-          getDeviceName(),
-          getSystemVersion(),
-          getBatteryLevel(),
-          getDeviceId(),
-          getModel(),
-        ]);
+      const name = getDeviceName();
+      setDeviceName(name);
 
-      setDeviceInfo({
-        deviceName,
-        systemVersion,
-        batteryLevel,
-        deviceId,
-        model,
-      });
+      const version = getSystemVersion();
+      setSystemVersion(version);
+
+      const battery = await getBatteryLevel();
+      setBatteryLevel(battery);
+
+      const id = getDeviceId();
+      setDeviceId(id);
+
+      const deviceModel = getModel();
+      setModel(deviceModel);
     } catch (error) {
       console.error('Error loading device info:', error);
     }
@@ -64,15 +61,15 @@ export default function App() {
 
       <View style={styles.section}>
         <Text style={styles.title}>Device Info</Text>
-        <Text style={styles.info}>Device Name: {deviceInfo.deviceName}</Text>
+        <Text style={styles.info}>Device Name: {deviceName}</Text>
         <Text style={styles.info}>
-          System Version: {deviceInfo.systemVersion}
+          System Version: {systemVersion}
         </Text>
         <Text style={styles.info}>
-          Battery Level: {(deviceInfo.batteryLevel * 100).toFixed(1)}%
+          Battery Level: {(batteryLevel * 100).toFixed(1)}%
         </Text>
-        <Text style={styles.info}>Device ID: {deviceInfo.deviceId}</Text>
-        <Text style={styles.info}>Model: {deviceInfo.model}</Text>
+        <Text style={styles.info}>Device ID: {deviceId}</Text>
+        <Text style={styles.info}>Model: {model}</Text>
       </View>
 
       <TouchableOpacity style={styles.button} onPress={loadDeviceInfo}>
